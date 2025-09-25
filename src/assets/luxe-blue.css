@@ -1,0 +1,1061 @@
+/* ===== Luxe Blue — Global base ===== */
+:root{
+  --radius: 18px;
+  --card-blur: 14px;
+  --slot-size: 36px;
+  --slot-radius: 10px;
+  --shadow-lg: 0 24px 60px rgba(0,0,0,.25);
+  --text: 220 15% 96%;
+  --muted: 220 10% 70%;
+
+  --bg1: #0a111c;
+  --bg2: #0e1624;
+  --accent1: 210 100% 72%;
+  --accent2: 200 100% 64%;
+  --glass: rgba(255,255,255,.06);
+  --glass-2: rgba(255,255,255,.08);
+  --stroke: rgba(255,255,255,.14);
+  --glow: 210 100% 65%;
+  --bg-gradient: radial-gradient(1200px 600px at 10% 0%, rgba(99,136,255,.20) 0%, rgba(99,136,255,0) 70%),
+                  radial-gradient(900px 500px at 100% 10%, rgba(64,179,255,.18) 0%, rgba(64,179,255,0) 65%),
+                  linear-gradient(160deg, var(--bg1), var(--bg2));
+}
+html, body { height: 100%; }
+body {
+  margin: 0;
+  color: hsl(var(--text));
+  font-family: Inter, Sora, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  background: var(--bg-gradient);
+  overflow-x: hidden;
+  letter-spacing: .2px;
+}
+
+/* ===== Layout & Brand ===== */
+.ml-app { position: relative; min-height: 100svh; padding: 24px clamp(16px, 4vw, 48px) 40px; }
+.ml-topbar { display: flex; align-items: center; gap: 16px; justify-content: space-between; margin-bottom: 20px; }
+.ml-brand { display: flex; align-items: center; gap: 12px; }
+.ml-logo { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, hsla(var(--accent1)/.9), hsla(var(--accent2)/.9)); box-shadow: 0 10px 30px hsla(var(--glow)/.45), inset 0 1px 1px rgba(255,255,255,.35); position: relative; }
+.ml-logo::after { content: ""; position: absolute; inset: 2px; border-radius: 9px; background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,0)); }
+.ml-wordmark { font-weight: 700; letter-spacing: .6px; font-size: 18px; opacity: .95; }
+
+.ml-board { display: grid; grid-template-columns: 1fr; gap: 18px; }
+
+/* Orbs (decoración) */
+.ml-orb { position: absolute; filter: blur(60px); opacity: .6; pointer-events: none; mix-blend-mode: screen; }
+.ml-orb-a { width: 340px; height: 340px; left: -120px; top: -120px; background: radial-gradient(circle at 30% 30%, hsla(var(--accent1)/.65), transparent 60%); animation: ml-float 12s ease-in-out infinite; }
+.ml-orb-b { width: 420px; height: 420px; right: -160px; top: -80px; background: radial-gradient(circle at 60% 40%, hsla(var(--accent2)/.5), transparent 60%); animation: ml-float 14s ease-in-out infinite reverse; }
+@keyframes ml-float { 0%,100%{ transform: translateY(0)} 50%{ transform: translateY(12px)} }
+
+/* Card */
+.ml-card { position: relative; border-radius: var(--radius); background: var(--glass); border: 1px solid var(--stroke); box-shadow: var(--shadow-lg); overflow: hidden; }
+.ml-card-header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--stroke); background: linear-gradient(180deg, var(--glass-2), transparent); }
+.ml-title { font-size: 18px; font-weight: 700; opacity: .9; margin: 0; }
+
+/* Controls (select) */
+.ml-controls { display: flex; align-items: center; gap: 10px; }
+.ml-control { display: inline-flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 999px; backdrop-filter: blur(var(--card-blur)); background: var(--glass); border: 1px solid var(--stroke); box-shadow: var(--shadow-lg); }
+.ml-select { background: transparent; border: none; color: inherit; font: inherit; outline: none; }
+.ml-control-icon { opacity: .9; }
+
+/* Schedule grid */
+.ml-grid-wrap { position: relative; overflow: auto; max-height: calc(100svh - 220px); }
+.ml-schedule { width: max(860px, 100%); display: grid; grid-template-columns: 76px repeat(var(--day-cols), 1fr); background: linear-gradient(180deg, transparent, rgba(255,255,255,.02)); }
+.ml-col-header { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: 76px repeat(var(--day-cols), 1fr); backdrop-filter: blur(10px); background: linear-gradient(180deg, var(--glass-2), rgba(0,0,0,0)); border-bottom: 1px solid var(--stroke); }
+.ml-col-header-spacer { height: 100%; }
+.ml-day-head { padding: 14px 10px; text-align: center; border-left: 1px solid var(--stroke); }
+.ml-day-week { opacity: .8; font-size: 12px; }
+.ml-day-main { font-weight: 700; }
+.ml-time-col { background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,0)); border-right: 1px solid var(--stroke); }
+.ml-time-slot { height: var(--slot-size); display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; font-size: 12px; color: hsl(var(--muted)); border-bottom: 1px dashed rgba(255,255,255,.07); }
+.ml-day-col { }
+.ml-cell { position: relative; height: var(--slot-size); border-left: 1px solid var(--stroke); border-bottom: 1px dashed rgba(255,255,255,.06); }
+
+/* Responsive */
+@media (max-width: 1080px){ .ml-board{ grid-template-columns: 1fr; } }
+
+/* Botones de navegación */
+.ml-btn {
+  appearance: none;
+  border: 1px solid var(--stroke);
+  background: var(--glass);
+  color: inherit;
+  font: inherit;
+  padding: 6px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform .06s ease, background .15s ease;
+}
+.ml-btn:hover { transform: translateY(-1px); }
+.ml-btn:active { transform: translateY(0); }
+
+/* Input date integrado en pill */
+.ml-date {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+
+/* Campo de nombre de proyecto */
+.ml-input {
+  min-width: min(360px, 60%);
+  max-width: 100%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--stroke);
+  background: var(--glass);
+  color: inherit;
+  font: inherit;
+  outline: none;
+  box-shadow: var(--shadow-lg);
+}
+.ml-input::placeholder {
+  color: hsl(var(--muted));
+}
+
+/* ===== Selección de casillas (Luxe Blue) ===== */
+.ml-cell {
+  cursor: crosshair;
+  overflow: hidden;
+  position: relative;
+  transition: filter .15s ease;
+}
+.ml-cell::after {
+  /* halo sutil al pasar el ratón */
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border-radius: 12px;
+  background: radial-gradient(40% 50% at 50% 20%, hsla(var(--accent1)/.16), transparent 60%);
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+.ml-cell:hover::after { opacity: .6; }
+
+/* Capa de marca (relleno elegante) */
+.ml-mark {
+  position: absolute;
+  inset: 6px;
+  border-radius: var(--slot-radius);
+  background: linear-gradient(180deg, hsla(var(--accent1)/.22), hsla(var(--accent2)/.18));
+  border: 1px solid hsla(var(--accent1)/.35);
+  box-shadow:
+    0 6px 18px hsla(var(--glow)/.25),
+    inset 0 0 0 1px hsla(var(--accent1)/.20);
+  opacity: 0;
+  transform: translateZ(0);
+  transition: opacity .12s ease;
+}
+.ml-mark.is-on { opacity: 1; }
+
+/* Previsualización leve al pasar, sin llegar a marcar */
+.ml-cell:hover .ml-mark:not(.is-on) { opacity: .18; }
+
+/* Asegura que la capa visual no intercepte el click */
+.ml-mark { pointer-events: none; }
+
+/* la capa visual no bloquea eventos */
+.ml-mark { pointer-events: none; }
+
+/* mejor interacción táctil/ratón */
+.ml-grid-wrap { touch-action: none; }
+.ml-cell { user-select: none; }
+
+/* Evitar selección azul del navegador durante el drag */
+.ml-grid-wrap,
+.ml-schedule,
+.ml-day-col,
+.ml-time-col,
+.ml-cell {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Ya deberías tener esto; lo recuerdo por si acaso */
+.ml-grid-wrap { touch-action: none; }
+.ml-cell { user-select: none; }
+.ml-mark { pointer-events: none; }
+
+/* Botón genérico */
+.ml-btn {
+  appearance: none;
+  border: 1px solid var(--stroke);
+  background: var(--glass);
+  color: inherit;
+  font: inherit;
+  padding: 8px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: var(--shadow-lg);
+  transition: transform .06s ease, background .15s ease, opacity .15s ease;
+}
+.ml-btn:hover { transform: translateY(-1px); }
+.ml-btn:active { transform: translateY(0); }
+.ml-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Variante “peligro suave” para limpiar (en la gama azul elegante) */
+.ml-btn-danger {
+  border-color: hsla(var(--accent2)/.45);
+  background: linear-gradient(180deg, hsla(var(--accent2)/.18), hsla(var(--accent2)/.12));
+}
+.ml-btn-danger:hover {
+  background: linear-gradient(180deg, hsla(var(--accent2)/.24), hsla(var(--accent2)/.16));
+}
+
+/* Layout 2 columnas (calendario + sidebar) */
+.ml-board {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 18px;
+}
+@media (max-width: 1100px){
+  .ml-board { grid-template-columns: 1fr; }
+}
+
+/* Sidebar */
+.ml-side { align-self: start; }
+.ml-share { padding: 16px; display: grid; gap: 12px; }
+.ml-share-link {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: center;
+}
+.ml-share-url {
+  padding: 10px 12px;
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  background: var(--glass);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+/* Toast suave */
+.ml-toast {
+  justify-self: start;
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--stroke);
+  background: linear-gradient(180deg, hsla(var(--accent1)/.18), hsla(var(--accent2)/.14));
+  box-shadow: var(--shadow-lg);
+}
+
+/* Botón genérico y variante (por si aún no los tenías) */
+.ml-btn {
+  appearance: none;
+  border: 1px solid var(--stroke);
+  background: var(--glass);
+  color: inherit;
+  font: inherit;
+  padding: 8px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: var(--shadow-lg);
+  transition: transform .06s ease, background .15s ease, opacity .15s ease;
+}
+.ml-btn:hover { transform: translateY(-1px); }
+.ml-btn:active { transform: translateY(0); }
+.ml-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.ml-btn-danger {
+  border-color: hsla(var(--accent2)/.45);
+  background: linear-gradient(180deg, hsla(var(--accent2)/.18), hsla(var(--accent2)/.12));
+}
+.ml-btn-danger:hover {
+  background: linear-gradient(180deg, hsla(var(--accent2)/.24), hsla(var(--accent2)/.16));
+}
+
+
+
+/* Volvemos a 1 columna (sin sidebar) */
+.ml-board { grid-template-columns: 1fr; }
+
+/* Link de compartir dentro de la misma tarjeta */
+.ml-share-inline {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 16px;
+  border-top: 1px solid var(--stroke);
+  background: linear-gradient(180deg, var(--glass-2), transparent);
+}
+.ml-share-url {
+  padding: 8px 12px;
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  background: var(--glass);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+/* Toast flotante centrado y con desvanecido elegante */
+.ml-floater {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 60;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--stroke);
+  background: linear-gradient(180deg, hsla(var(--accent1)/.22), hsla(var(--accent2)/.16));
+  color: hsl(var(--text));
+  box-shadow: var(--shadow-lg);
+  font-size: 13px;
+  pointer-events: none;
+  animation: ml-fade-slide 2.2s ease forwards;
+}
+
+@keyframes ml-fade-slide {
+  0%   { opacity: 0; transform: translateX(-50%) translateY(8px); }
+  12%  { opacity: 1; transform: translateX(-50%) translateY(0); }
+  80%  { opacity: 1; transform: translateX(-50%) translateY(0); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-6px); }
+}
+
+/* Estados visuales de marca multiusuario */
+.ml-mark { pointer-events: none; }
+
+/* ===== Escala visual multiusuario (levels 1..4) ===== */
+.ml-mark { 
+  pointer-events: none;
+  position: absolute;
+  inset: 6px;
+  border-radius: var(--slot-radius);
+  transition: opacity .12s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
+  opacity: 0;
+}
+
+/* Estado base apagado: opacity:0; las clases activas ponen opacity:1 */
+.ml-mark.is-prev,
+.ml-mark.is-me,
+.ml-mark.is-overlap { opacity: 1; }
+
+/* Paletas (prev = clara, me = media, overlap = fuerte) */
+:root {
+  /* valores máximos; los niveles l1..l4 ajustan cada alpha */
+  --prev-a1: .12; --prev-a2: .10;
+  --me-a1:   .22; --me-a2:   .18;
+  --ov-a1:   .32; --ov-a2:   .28;
+}
+
+/* ---- PREV (solo otros) ---- */
+.ml-mark.is-prev {
+  background: linear-gradient(180deg,
+    hsla(var(--accent1)/var(--prev-a1)),
+    hsla(var(--accent2)/var(--prev-a2))
+  );
+  border: 1px solid hsla(var(--accent1)/.25);
+  box-shadow: inset 0 0 0 1px hsla(var(--accent1)/.12);
+}
+/* niveles prev */
+.ml-mark.is-prev.is-l1 { --prev-a1:.12; --prev-a2:.10; }
+.ml-mark.is-prev.is-l2 { --prev-a1:.20; --prev-a2:.16; border-color: hsla(var(--accent1)/.35); }
+.ml-mark.is-prev.is-l3 { --prev-a1:.28; --prev-a2:.22; border-color: hsla(var(--accent1)/.45); }
+.ml-mark.is-prev.is-l4 { --prev-a1:.36; --prev-a2:.30; border-color: hsla(var(--accent1)/.55); }
+
+/* ---- ME (solo tú) ---- */
+.ml-mark.is-me {
+  background: linear-gradient(180deg,
+    hsla(var(--accent1)/var(--me-a1)),
+    hsla(var(--accent2)/var(--me-a2))
+  );
+  border: 1px solid hsla(var(--accent1)/.38);
+  box-shadow:
+    0 6px 18px hsla(var(--glow)/.25),
+    inset 0 0 0 1px hsla(var(--accent1)/.20);
+}
+.ml-mark.is-me.is-l1 { --me-a1:.22; --me-a2:.18; }
+.ml-mark.is-me.is-l2 { --me-a1:.28; --me-a2:.24; border-color: hsla(var(--accent1)/.46); }
+.ml-mark.is-me.is-l3 { --me-a1:.34; --me-a2:.30; border-color: hsla(var(--accent1)/.54); box-shadow: 0 8px 22px hsla(var(--glow)/.28), inset 0 0 0 1px hsla(var(--accent1)/.24); }
+.ml-mark.is-me.is-l4 { --me-a1:.40; --me-a2:.36; border-color: hsla(var(--accent1)/.62); box-shadow: 0 10px 26px hsla(var(--glow)/.32), inset 0 0 0 1px hsla(var(--accent1)/.28); }
+
+/* ---- OVERLAP (tú + otros) ---- */
+.ml-mark.is-overlap {
+  background: linear-gradient(180deg,
+    hsla(var(--accent1)/var(--ov-a1)),
+    hsla(var(--accent2)/var(--ov-a2))
+  );
+  border: 1px solid hsla(var(--accent1)/.58);
+  box-shadow:
+    0 10px 26px hsla(var(--glow)/.32),
+    inset 0 0 0 1px hsla(var(--accent1)/.28);
+}
+.ml-mark.is-overlap.is-l1 { --ov-a1:.32; --ov-a2:.28; }
+.ml-mark.is-overlap.is-l2 { --ov-a1:.40; --ov-a2:.36; border-color: hsla(var(--accent1)/.66); }
+.ml-mark.is-overlap.is-l3 { --ov-a1:.48; --ov-a2:.44; border-color: hsla(var(--accent1)/.74); box-shadow: 0 12px 30px hsla(var(--glow)/.36), inset 0 0 0 1px hsla(var(--accent1)/.34); }
+.ml-mark.is-overlap.is-l4 { --ov-a1:.58; --ov-a2:.52; border-color: hsla(var(--accent1)/.82); box-shadow: 0 14px 34px hsla(var(--glow)/.42), inset 0 0 0 1px hsla(var(--accent1)/.40); }
+
+
+/* ===== Escala visual multiusuario — CONTRASTE ALTO ===== */
+.ml-mark { 
+  pointer-events: none;
+  position: absolute;
+  inset: 6px;
+  border-radius: var(--slot-radius);
+  transition: opacity .12s ease, box-shadow .20s ease, background .20s ease, border-color .20s ease;
+  opacity: 0;
+}
+
+/* Activo (cualquier estado) */
+.ml-mark.is-prev,
+.ml-mark.is-me,
+.ml-mark.is-overlap { opacity: 1; }
+
+/* Paletas base por estado */
+:root {
+  /* Intensidades base (se sobreescriben por nivel) */
+  --prev-a1: .16; --prev-a2: .14;
+  --me-a1:   .35; --me-a2:   .30;
+  --ov-a1:   .48; --ov-a2:   .44;
+
+  /* Color de línea/glow */
+  --line-weak:  hsla(var(--accent1)/.38);
+  --line-mid:   hsla(var(--accent1)/.58);
+  --line-strong:hsla(var(--accent1)/.82);
+}
+
+/* ===== SOLO OTROS (prev) ===== */
+.ml-mark.is-prev {
+  background:
+    linear-gradient(180deg, hsla(var(--accent1)/var(--prev-a1)), hsla(var(--accent2)/var(--prev-a2)));
+  border: 1px solid hsla(var(--accent1)/.35);
+  box-shadow: inset 0 0 0 1px hsla(var(--accent1)/.18);
+}
+
+/* Niveles prev: +alpha, +borde, +patrón desde l3 */
+.ml-mark.is-prev.is-l1 { --prev-a1:.16; --prev-a2:.14; }
+.ml-mark.is-prev.is-l2 { --prev-a1:.26; --prev-a2:.22; border-color: hsla(var(--accent1)/.45); }
+.ml-mark.is-prev.is-l3 {
+  --prev-a1:.38; --prev-a2:.34; border-color: hsla(var(--accent1)/.58);
+  background-image:
+    linear-gradient(180deg, hsla(var(--accent1)/var(--prev-a1)), hsla(var(--accent2)/var(--prev-a2))),
+    repeating-linear-gradient(45deg, hsla(var(--accent1)/.10) 0 6px, transparent 6px 12px);
+}
+.ml-mark.is-prev.is-l4 {
+  --prev-a1:.50; --prev-a2:.46; border-color: hsla(var(--accent1)/.70);
+  box-shadow: inset 0 0 0 1px hsla(var(--accent1)/.26);
+  background-image:
+    linear-gradient(180deg, hsla(var(--accent1)/var(--prev-a1)), hsla(var(--accent2)/var(--prev-a2))),
+    repeating-linear-gradient(45deg, hsla(var(--accent1)/.16) 0 6px, transparent 6px 12px);
+}
+
+/* ===== SOLO TÚ (me) ===== */
+.ml-mark.is-me {
+  background:
+    linear-gradient(180deg, hsla(var(--accent1)/var(--me-a1)), hsla(var(--accent2)/var(--me-a2)));
+  border: 1px solid var(--line-weak);
+  box-shadow:
+    0 8px 22px hsla(var(--glow)/.28),
+    inset 0 0 0 1px hsla(var(--accent1)/.22);
+}
+.ml-mark.is-me.is-l1 { --me-a1:.35; --me-a2:.30; }
+.ml-mark.is-me.is-l2 { --me-a1:.48; --me-a2:.44; border-color: var(--line-mid); }
+.ml-mark.is-me.is-l3 {
+  --me-a1:.62; --me-a2:.58; border-color: var(--line-mid);
+  box-shadow:
+    0 12px 28px hsla(var(--glow)/.34),
+    inset 0 0 0 1px hsla(var(--accent1)/.26);
+  background-image:
+    linear-gradient(180deg, hsla(var(--accent1)/var(--me-a1)), hsla(var(--accent2)/var(--me-a2))),
+    repeating-linear-gradient(135deg, hsla(var(--accent1)/.10) 0 6px, transparent 6px 12px);
+}
+.ml-mark.is-me.is-l4 {
+  --me-a1:.76; --me-a2:.72; border-color: var(--line-strong);
+  box-shadow:
+    0 16px 34px hsla(var(--glow)/.42),
+    inset 0 0 0 1px hsla(var(--accent1)/.32);
+  background-image:
+    linear-gradient(180deg, hsla(var(--accent1)/var(--me-a1)), hsla(var(--accent2)/var(--me-a2))),
+    repeating-linear-gradient(135deg, hsla(var(--accent1)/.16) 0 6px, transparent 6px 12px);
+}
+
+/* ===== TÚ + OTROS (overlap) ===== */
+.ml-mark.is-overlap {
+  background:
+    linear-gradient(180deg, hsla(var(--accent1)/var(--ov-a1)), hsla(var(--accent2)/var(--ov-a2)));
+  border: 1px solid var(--line-mid);
+  box-shadow:
+    0 12px 30px hsla(var(--glow)/.36),
+    inset 0 0 0 1px hsla(var(--accent1)/.28);
+}
+.ml-mark.is-overlap.is-l1 { --ov-a1:.48; --ov-a2:.44; }
+.ml-mark.is-overlap.is-l2 { --ov-a1:.64; --ov-a2:.60; border-color: var(--line-strong); }
+.ml-mark.is-overlap.is-l3 {
+  --ov-a1:.78; --ov-a2:.74; border-color: var(--line-strong);
+  box-shadow:
+    0 18px 38px hsla(var(--glow)/.44),
+    inset 0 0 0 1px hsla(var(--accent1)/.34);
+  background-image:
+    linear-gradient(180deg, hsla(var(--accent1)/var(--ov-a1)), hsla(var(--accent2)/var(--ov-a2))),
+    repeating-linear-gradient(90deg, hsla(var(--accent1)/.12) 0 5px, transparent 5px 10px);
+}
+.ml-mark.is-overlap.is-l4 {
+  --ov-a1:.90; --ov-a2:.86; border-color: white; /* borde blanco para destacar al máximo */
+  box-shadow:
+    0 22px 46px hsla(var(--glow)/.52),
+    inset 0 0 0 1px hsla(var(--accent1)/.40);
+  background-image:
+    linear-gradient(180deg, hsla(var(--accent1)/var(--ov-a1)), hsla(var(--accent2)/var(--ov-a2))),
+    repeating-linear-gradient(90deg, hsla(var(--accent1)/.18) 0 5px, transparent 5px 10px);
+}
+/* ===== Escala visual multiusuario — CONTRASTE MUY ALTO + BADGE ===== */
+.ml-mark { 
+  pointer-events: none;
+  position: absolute;
+  inset: 6px;
+  border-radius: var(--slot-radius);
+  transition: opacity .12s ease, box-shadow .20s ease, background .20s ease, border-color .20s ease, transform .12s ease;
+  opacity: 0;
+}
+
+/* Activo (cualquier estado) */
+.ml-mark.is-prev,
+.ml-mark.is-me,
+.ml-mark.is-overlap { opacity: 1; }
+
+/* Paletas base por estado (más intensas) */
+:root {
+  --prev-a1: .22; --prev-a2: .20;   /* prev más visibles */
+  --me-a1:   .46; --me-a2:   .42;   /* tú muy marcado */
+  --ov-a1:   .70; --ov-a2:   .66;   /* solapado súper notorio */
+
+  --line-weak:   hsla(var(--accent1)/.48);
+  --line-mid:    hsla(var(--accent1)/.72);
+  --line-strong: hsla(var(--accent1)/.96);
+}
+
+/* ===== SOLO OTROS (prev) ===== */
+.ml-mark.is-prev {
+  background: linear-gradient(180deg, hsla(var(--accent1)/var(--prev-a1)), hsla(var(--accent2)/var(--prev-a2)));
+  border: 1px solid hsla(var(--accent1)/.55);
+  box-shadow: inset 0 0 0 1px hsla(var(--accent1)/.22);
+}
+.ml-mark.is-prev.is-l1 { --prev-a1:.22; --prev-a2:.20; }
+.ml-mark.is-prev.is-l2 { --prev-a1:.34; --prev-a2:.30; border-color: hsla(var(--accent1)/.65); }
+.ml-mark.is-prev.is-l3 {
+  --prev-a1:.48; --prev-a2:.44; border-color: hsla(var(--accent1)/.78);
+  background-image:
+    linear-gradient(180deg, hsla(var(--accent1)/var(--prev-a1)), hsla(var(--accent2)/var(--prev-a2))),
+    repeating-linear-gradient(45deg, hsla(var(--accent1)/.18) 0 6px, transparent 6px 12px);
+}
+.ml-mark.is-prev.is-l4 {
+  --prev-a1:.62; --prev-a2:.58; border-color: hsla(var(--accent1)/.90);
+  box-shadow: inset 0 0 0 1px hsla(var(--accent1)/.30);
+  background-image:
+    linear-gradient(180deg, hsla(var(--accent1)/var(--prev-a1)), hsla(var(--accent2)/var(--prev-a2))),
+    repeating-linear-gradient(45deg, hsla(var(--accent1)/.26) 0 6px, transparent 6px 12px);
+}
+
+/* ===== SOLO TÚ (me) ===== */
+.ml-mark.is-me {
+  background: linear-gradient(180deg, hsla(var(--accent1)/var(--me-a1)), hsla(var(--accent2)/var(--me-a2)));
+  border: 1px solid var(--line-mid);
+  box-shadow:
+    0 12px 28px hsla(var(--glow)/.36),
+    inset 0 0 0 1px hsla(var(--accent1)/.28);
+}
+.ml-mark.is-me.is-l1 { --me-a1:.46; --me-a2:.42; }
+.ml-mark.is-me.is-l2 { --me-a1:.60; --me-a2:.56; border-color: var(--line-strong); }
+.ml-mark.is-me.is-l3 {
+  --me-a1:.74; --me-a2:.70; border-color: var(--line-strong);
+  box-shadow:
+    0 16px 36px hsla(var(--glow)/.44),
+    inset 0 0 0 1px hsla(var(--accent1)/.34);
+  background-image:
+    linear-gradient(180deg, hsla(var(--accent1)/var(--me-a1)), hsla(var(--accent2)/var(--me-a2))),
+    repeating-linear-gradient(135deg, hsla(var(--accent1)/.18) 0 6px, transparent 6px 12px);
+}
+.ml-mark.is-me.is-l4 {
+  --me-a1:.88; --me-a2:.84; border-color: white;
+  box-shadow:
+    0 20px 44px hsla(var(--glow)/.52),
+    inset 0 0 0 1px hsla(var(--accent1)/.40);
+  background-image:
+    linear-gradient(180deg, hsla(var(--accent1)/var(--me-a1)), hsla(var(--accent2)/var(--me-a2))),
+    repeating-linear-gradient(135deg, hsla(var(--accent1)/.26) 0 6px, transparent 6px 12px);
+}
+
+/* ===== TÚ + OTROS (overlap) ===== */
+.ml-mark.is-overlap {
+  background: linear-gradient(180deg, hsla(var(--accent1)/var(--ov-a1)), hsla(var(--accent2)/var(--ov-a2)));
+  border: 1px solid var(--line-strong);
+  box-shadow:
+    0 18px 42px hsla(var(--glow)/.52),
+    inset 0 0 0 1px hsla(var(--accent1)/.36);
+}
+.ml-mark.is-overlap.is-l1 { --ov-a1:.70; --ov-a2:.66; }
+.ml-mark.is-overlap.is-l2 { --ov-a1:.82; --ov-a2:.78; }
+.ml-mark.is-overlap.is-l3 {
+  --ov-a1:.92; --ov-a2:.88;
+  background-image:
+    linear-gradient(180deg, hsla(var(--accent1)/var(--ov-a1)), hsla(var(--accent2)/var(--ov-a2))),
+    repeating-linear-gradient(90deg, hsla(var(--accent1)/.20) 0 5px, transparent 5px 10px);
+}
+.ml-mark.is-overlap.is-l4 {
+  --ov-a1:.98; --ov-a2:.96; border-color: white;
+  box-shadow:
+    0 24px 56px hsla(var(--glow)/.60),
+    inset 0 0 0 1px hsla(var(--accent1)/.44);
+  background-image:
+    linear-gradient(180deg, hsla(var(--accent1)/var(--ov-a1)), hsla(var(--accent2)/var(--ov-a2))),
+    repeating-linear-gradient(90deg, hsla(var(--accent1)/.30) 0 5px, transparent 5px 10px);
+}
+
+/* ===== Badge con conteo (aparece desde nivel 2) ===== */
+.ml-mark::after {
+  content: attr(data-count);
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  display: none;              /* se activa por nivel */
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 20px;
+  box-shadow: 0 4px 10px hsla(var(--glow)/.35);
+  backdrop-filter: blur(6px);
+}
+
+/* Fondo/contraste del badge según estado para legibilidad */
+.ml-mark.is-prev::after     { color: hsl(var(--text)); background: hsla(var(--surface)/.75); border: 1px solid hsla(var(--accent1)/.35); }
+.ml-mark.is-me::after       { color: white;             background: hsla(var(--accent2)/.75); border: 1px solid hsla(var(--accent1)/.60); }
+.ml-mark.is-overlap::after  { color: white;             background: hsla(var(--accent1)/.85); border: 1px solid white; }
+
+/* Mostrar badge solo en niveles ≥ 2 */
+.ml-mark.is-l2::after,
+.ml-mark.is-l3::after,
+.ml-mark.is-l4::after { display: inline-flex; }
+
+/* Pequeño “pop” al cambiar de nivel/estado */
+.ml-mark.is-l2, .ml-mark.is-l3, .ml-mark.is-l4 { transform: translateZ(0); }
+.ml-input[readonly] {
+  opacity: .85;
+  cursor: default;
+  background: linear-gradient(180deg, hsla(var(--accent2)/.08), hsla(var(--accent2)/.06));
+  border-color: hsla(var(--accent1)/.35);
+}
+
+/* === Menú exportar (iconos) === */
+.ml-menu-wrap { position: relative; }
+/* === Menú exportar (iconos) — ahora opaco === */
+.ml-menu-wrap { position: relative; }
+.ml-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  /* 👇 opaco */
+  background: linear-gradient(180deg, hsl(var(--surface)), hsl(var(--surface)));
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  box-shadow: 0 10px 26px hsla(var(--glow)/.32), var(--shadow-lg);
+  padding: 6px;
+  display: grid;
+  grid-auto-flow: column;
+  gap: 8px;
+  z-index: 1000;
+  backdrop-filter: none; /* evitar translucidez */
+}
+
+.ml-menu-item {
+  appearance: none; border: 1px solid var(--stroke);
+  width: 44px; height: 44px; border-radius: 10px;
+  display: grid; place-items: center;
+  background: linear-gradient(180deg, hsla(var(--accent2)/.14), hsla(var(--accent2)/.10));
+  cursor: pointer; transition: transform .08s ease, background .15s ease, border-color .15s ease;
+}
+.ml-menu-item:hover { transform: translateY(-1px); border-color: hsla(var(--accent1)/.45); }
+
+/* === Modal empate === */
+.ml-modal {
+  position: fixed; inset: 0; z-index: 70;
+  display: grid; place-items: center;
+  background: rgba(10,12,16,.28); backdrop-filter: blur(4px);
+}
+.ml-modal-card {
+  width: min(520px, 92vw);
+  border: 1px solid var(--stroke);
+  background: var(--glass);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  padding: 16px;
+  display: grid; gap: 12px;
+}
+.ml-modal-title { font-weight: 700; }
+.ml-modal-list { display: grid; gap: 8px; max-height: 46vh; overflow: auto; }
+.ml-modal-item {
+  text-align: left;
+  padding: 10px 12px;
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  background: linear-gradient(180deg, hsla(var(--accent2)/.12), hsla(var(--accent2)/.08));
+  cursor: pointer;
+  transition: transform .06s ease, background .15s ease, border-color .15s ease;
+}
+.ml-modal-item:hover { transform: translateY(-1px); border-color: hsla(var(--accent1)/.45); }
+.ml-modal-main { font-weight: 600; }
+.ml-modal-sub { font-size: 12px; opacity: .8; }
+.ml-modal-actions { display: flex; justify-content: end; gap: 8px; }
+
+/* (por si aún no lo tenías) readonly input visual */
+.ml-input[readonly] {
+  opacity: .85;
+  cursor: default;
+  background: linear-gradient(180deg, hsla(var(--accent2)/.08), hsla(var(--accent2)/.06));
+  border-color: hsla(var(--accent1)/.35);
+}
+/* ========= FIX OPACIDAD DEL MENÚ DE EXPORTAR ========= */
+.ml-menu-wrap { position: relative; }
+.ml-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 1000;
+
+  /* 👉 opaco, sin blur */
+  background: hsl(var(--surface));
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  box-shadow: 0 10px 26px hsla(var(--glow)/.32), var(--shadow-lg);
+  padding: 6px;
+  display: grid;
+  grid-auto-flow: column;
+  gap: 8px;
+
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.ml-menu-item {
+  appearance: none;
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  cursor: pointer;
+
+  /* 👉 botones sólidos */
+  background: hsl(var(--surface));
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  transition: transform .08s ease, background .15s ease, border-color .15s ease;
+}
+.ml-menu-item:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(180deg, hsla(var(--accent2)/.10), hsla(var(--accent2)/.08));
+  border-color: hsla(var(--accent1)/.45);
+}
+
+/* ========= FIX OPACIDAD DEL MODAL DE EMPATE ========= */
+.ml-modal {
+  position: fixed; inset: 0; z-index: 1100;
+  /* 👉 capa oscura más densa, sin “niebla” */
+  background: rgba(6, 10, 16, .72);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+
+  display: grid; place-items: center;
+}
+
+.ml-modal-card {
+  width: min(560px, 92vw);
+  /* 👉 tarjeta opaca, texto legible */
+  background: hsl(var(--surface));
+  color: hsl(var(--text));
+  border: 1px solid var(--stroke);
+  border-radius: 16px;
+  box-shadow: 0 16px 44px hsla(var(--glow)/.5), var(--shadow-lg);
+  padding: 16px;
+}
+
+.ml-modal-title { 
+  font-weight: 700; 
+  letter-spacing: .2px;
+}
+
+.ml-modal-list { 
+  display: grid; gap: 10px; 
+  max-height: 50vh; overflow: auto; 
+}
+
+/* 👉 opciones sólidas (nada de glass) */
+.ml-modal-item {
+  text-align: left;
+  padding: 12px;
+  background: hsl(var(--surface));
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform .06s ease, background .15s ease, border-color .15s ease;
+}
+.ml-modal-item:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(180deg, hsla(var(--accent2)/.12), hsla(var(--accent2)/.10));
+  border-color: hsla(var(--accent1)/.45);
+}
+.ml-modal-main { font-weight: 600; }
+.ml-modal-sub  { font-size: 12px; opacity: .9; }
+
+.ml-modal-actions { display: flex; justify-content: end; gap: 8px; }
+
+/* Por si algún “glass” previo se cuela dentro del modal/menu */
+.ml-menu *, .ml-modal-card * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+/* ==== MODO SÓLIDO para menú y modal (legible 100%) ==== */
+
+/* --- Export menu (opaco de verdad) --- */
+.ml-menu {
+  background: #0e1320 !important;             /* sólido */
+  border: 1px solid rgba(255,255,255,.08) !important;
+  box-shadow: 0 10px 28px rgba(0,0,0,.55) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  mix-blend-mode: normal !important;
+}
+.ml-menu, .ml-menu * {
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+/* --- Overlay del modal (fondo oscuro sin blur) --- */
+.ml-modal {
+  background: rgba(7,10,16,.78) !important;   /* capa oscura */
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  mix-blend-mode: normal !important;
+  z-index: 2000 !important;                   /* por encima de todo */
+}
+
+/* --- Tarjeta del modal (opaca y con texto blanco puro) --- */
+.ml-modal-card {
+  background: #0f1626 !important;             /* sólido */
+  color: #ffffff !important;
+  border: 1px solid rgba(255,255,255,.10) !important;
+  box-shadow: 0 18px 44px rgba(0,0,0,.6) !important;
+  filter: none !important;
+  mix-blend-mode: normal !important;
+}
+.ml-modal-card *, .ml-modal-list *, .ml-modal-actions * {
+  opacity: 1 !important;
+  color: #fff !important;
+  text-shadow: none !important;
+  filter: none !important;
+  mix-blend-mode: normal !important;
+}
+
+/* Opciones del modal: cajas sólidas de alto contraste */
+.ml-modal-item {
+  background: #131b2f !important;
+  border: 1px solid rgba(255,255,255,.12) !important;
+}
+.ml-modal-item:hover {
+  background: #17223a !important;
+  border-color: rgba(255,255,255,.22) !important;
+}
+/* Títulos y subtítulos bien legibles */
+.ml-modal-main { color:#fff !important; font-weight:700 !important; letter-spacing:.2px; }
+.ml-modal-sub  { color: rgba(255,255,255,.86) !important; font-weight:500; }
+
+/* Botón cancelar destacado y sólido */
+.ml-modal-actions .ml-btn {
+  background: #18243e !important;
+  border: 1px solid rgba(255,255,255,.16) !important;
+  color:#fff !important;
+}
+.ml-modal-actions .ml-btn:hover {
+  background: #1d2b4c !important;
+  border-color: rgba(255,255,255,.26) !important;
+}
+/* Icon buttons: placa interior clara para contraste + drop shadow del icono */
+.ml-menu-item {
+  position: relative;
+  overflow: hidden;
+}
+.ml-menu-item::before {
+  content: "";
+  position: absolute; inset: 6px;
+  border-radius: 8px;
+  background: #0f1626;            /* placa interna más clara que el borde */
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.06);
+}
+
+/* Tamaño y alineación del SVG sobre la placa */
+.ml-menu-item svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.55));
+}
+
+/* Afinados por marca */
+.ml-menu-item.google svg   { filter: drop-shadow(0 1px 1px rgba(0,0,0,.45)); }
+.ml-menu-item.apple  svg   { filter: drop-shadow(0 1px 1px rgba(0,0,0,.65)); } /* Apple blanco resaltado */
+.ml-menu-item.outlook svg  { filter: drop-shadow(0 1px 1px rgba(0,0,0,.55)); }
+
+/* Hover/focus: resalta la placa y el contorno */
+.ml-menu-item:hover::before {
+  background: #111b2e;
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.12),
+    0 0 0 0 rgba(0,0,0,0);
+}
+.ml-menu-item:hover {
+  border-color: rgba(255,255,255,.22);
+}
+/* ==== Resaltado de un participante (ghost layer) ==== */
+.ml-ghost{
+  position:absolute; inset:6px;
+  border-radius: var(--slot-radius);
+  pointer-events:none;
+  opacity:0; transform: scale(.98);
+  transition: opacity .12s ease, transform .12s ease, box-shadow .2s ease, border-color .2s ease;
+  border: 1px dashed rgba(255,255,255,.30);
+  box-shadow: 0 0 0 2px rgba(63,161,255,.25), 0 10px 24px rgba(30,80,180,.35);
+  background: rgba(30,120,255,.10);
+}
+.ml-ghost.is-on{
+  opacity:1; transform: scale(1);
+  border-color: rgba(255,255,255,.55);
+}
+
+/* ==== Modal de participantes (opaco) ==== */
+.ml-part-list{
+  display:grid; gap:10px; max-height:50vh; overflow:auto;
+}
+.ml-part-item{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:10px 12px;
+  background:#131b2f; border:1px solid rgba(255,255,255,.12);
+  border-radius:12px; cursor:default;
+}
+.ml-part-item:hover{
+  background:#17223a; border-color: rgba(255,255,255,.22);
+}
+.ml-part-name{ font-weight:600; color:#fff; }
+.ml-part-count{ font-size:12px; opacity:.9; }
+/* Desplegable compacto de participantes */
+.ml-pop{
+  position:absolute; right:0; top:calc(100% + 8px);
+  width: 220px; max-height: 140px; /* ~2/3 nombres con scroll */
+  overflow:auto;
+  background:#0e1320; border:1px solid rgba(255,255,255,.08);
+  border-radius:12px; box-shadow:0 10px 28px rgba(0,0,0,.55);
+  padding:6px; z-index:1000;
+}
+.ml-pop-item{
+  padding:8px 10px; border-radius:10px;
+  white-space:nowrap; text-overflow:ellipsis; overflow:hidden;
+  border:1px solid rgba(255,255,255,.06);
+  background:#0f1626; cursor:pointer;
+}
+.ml-pop-item + .ml-pop-item{ margin-top:6px; }
+.ml-pop-item:hover{
+  background:#111b2e; border-color: rgba(255,255,255,.18);
+}
+/* === Tooltip de participantes (celda) === */
+.ml-tip{
+  position: fixed;
+  z-index: 2100;
+  min-width: 180px;
+  max-width: 260px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #0f1626; /* sólido, alto contraste */
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.12);
+  box-shadow: 0 12px 28px rgba(0,0,0,.55);
+  pointer-events: none;           /* no roba el foco al cursor */
+  transform: translate3d(0,0,0);  /* render suave */
+}
+.ml-tip-title{
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: .2px;
+  opacity: .9;
+  margin-bottom: 6px;
+}
+.ml-tip-list{
+  margin: 0; padding: 0; list-style: none;
+  display: grid; gap: 4px;
+}
+.ml-tip-list li{
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+/* Desplegable compacto de participantes (si no lo tenías) */
+.ml-pop{
+  position:absolute; right:0; top:calc(100% + 8px);
+  width: 220px; max-height: 140px; /* ~2/3 nombres con scroll */
+  overflow:auto;
+  background:#0e1320; border:1px solid rgba(255,255,255,.08);
+  border-radius:12px; box-shadow:0 10px 28px rgba(0,0,0,.55);
+  padding:6px; z-index:1000;
+}
+.ml-pop-item{
+  padding:8px 10px; border-radius:10px;
+  white-space:nowrap; text-overflow:ellipsis; overflow:hidden;
+  border:1px solid rgba(255,255,255,.06);
+  background:#0f1626; cursor:pointer;
+}
+.ml-pop-item + .ml-pop-item{ margin-top:6px; }
+.ml-pop-item:hover{
+  background:#111b2e; border-color: rgba(255,255,255,.18);
+}
+
+/* Enlace de marca como botón discreto */
+.ml-brand-link {
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .12s ease, opacity .18s ease;
+}
+.ml-brand-link:hover { opacity: .9; transform: translateY(-1px); }
+.ml-brand-link:active { transform: translateY(0); opacity: .85; }
+/* === MeetLuxe: logo y wordmark siempre en blanco === */
+.ml-topbar .ml-brand .ml-logo {
+  /* si tu logo es un bloque con fondo/gradiente, lo forzamos a blanco */
+  background: #ffffff !important;
+  /* si tenía un borde/luz interno, mantenlo suave (opcional) */
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,0.10);
+}
+
+.ml-topbar .ml-brand .ml-wordmark {
+  color: #ffffff !important;
+}
+
+/* cuando es link del router (hover/active) no cambies el color */
+.ml-brand-link:hover .ml-logo,
+.ml-brand-link:active .ml-logo,
+.router-link-active.ml-brand-link .ml-logo,
+.router-link-exact-active.ml-brand-link .ml-logo {
+  background: #ffffff !important;
+}
+
+.ml-brand-link:hover .ml-wordmark,
+.ml-brand-link:active .ml-wordmark,
+.router-link-active.ml-brand-link .ml-wordmark,
+.router-link-exact-active.ml-brand-link .ml-wordmark {
+  color: #ffffff !important;
+}
+
+/* por si algún tema aplicaba un tinte al topbar */
+.ml-topbar .ml-brand,
+.ml-topbar .ml-brand * {
+  filter: none !important;
+}
+
