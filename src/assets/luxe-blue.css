@@ -1059,3 +1059,204 @@ body {
   filter: none !important;
 }
 
+/* ====== Cross-browser baseline ====== */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+:root {
+  /* Mantén tu paleta, pero declara esquema de color para que los navegadores escojan contraste correcto */
+  color-scheme: dark light;
+}
+
+/* Evita que elementos flex "revienten" el contenedor en Chromium/Firefox */
+.ml-card-header,
+.ml-controls,
+.ml-controls-left,
+.ml-controls-right {
+  min-width: 0;
+}
+
+/* Inputs y selects consistentes en todos los navegadores */
+.ml-input,
+.ml-select,
+.ml-date,
+.ml-time,
+.tc-input { /* de TimeCombo */
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  line-height: 1.2;
+  background-color: #0f1626;        /* fondo oscuro consistente */
+  color: #ffffff;                    /* texto blanco visible */
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 10px;
+}
+
+/* Evita autofill amarillo de Chrome */
+.ml-input:-webkit-autofill,
+.ml-date:-webkit-autofill,
+.ml-time:-webkit-autofill,
+.tc-input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0px 1000px #0f1626 inset;
+  -webkit-text-fill-color: #fff;
+  caret-color: #fff;
+}
+
+/* Estilado de <select> y su flecha en todos los motores */
+.ml-control { position: relative; }
+.ml-select {
+  padding-right: 34px; /* espacio para flecha */
+}
+.ml-control .ml-control-icon { pointer-events: none; }
+
+/* Flecha custom del select (sin depender del tema del SO) */
+.ml-control::after {
+  content: "";
+  position: absolute;
+  right: 10px; top: 50%;
+  width: 10px; height: 10px;
+  transform: translateY(-50%) rotate(45deg);
+  border-right: 2px solid rgba(255,255,255,.8);
+  border-bottom: 2px solid rgba(255,255,255,.8);
+  pointer-events: none;
+}
+
+/* Fondo de las opciones en Chromium/Firefox (en Safari no aplica) */
+.ml-select option {
+  background-color: #0f1626;
+  color: #fff;
+}
+
+/* Botones y focus visibles (accesibilidad cross-browser) */
+.ml-btn, .ml-menu-item, .tc-btn, .idp-nav, .ml-modal-item, .ml-pop-item {
+  outline: none;
+}
+.ml-btn:focus-visible,
+.ml-menu-item:focus-visible,
+.tc-btn:focus-visible,
+.idp-nav:focus-visible,
+.ml-modal-item:focus-visible,
+.ml-pop-item:focus-visible,
+.ml-input:focus-visible,
+.ml-select:focus-visible,
+.ml-date:focus-visible,
+.ml-time:focus-visible,
+.tc-input:focus-visible {
+  box-shadow: 0 0 0 3px rgba(64,160,255,.35);
+  border-color: rgba(102,170,255,.7);
+}
+
+/* ====== Layout robusto en el header de controles ====== */
+.ml-card-header {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;         /* que puedan caer a línea nueva */
+  align-items: center;
+}
+.ml-controls {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  flex: 1 1 auto;          /* que puedan encoger/crecer */
+}
+
+/* Inputs dentro de controles: evita desbordes */
+.ml-controls-left > *,
+.ml-controls-right > * {
+  min-width: 0;
+}
+
+/* ====== Modal: evita overflow horizontal en navegadores no WebKit ====== */
+.ml-modal-card {
+  max-width: min(760px, 100%);
+  overflow: auto;           /* si se queda pequeño el viewport, que haga scroll */
+}
+
+/* ====== Grid: scroll y tacto agradable en móvil ====== */
+.ml-grid-wrap {
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Celdas: evita selección de texto/imagen azul al arrastrar en cualquier motor */
+.ml-cell, .ml-day-col, .ml-schedule, .ml-grid-wrap {
+  user-select: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  touch-action: none; /* mejora arrastre en táctil */
+}
+
+/* ====== Responsive ====== */
+
+/* Tablet */
+@media (max-width: 900px) {
+  .ml-board { padding: 16px; }
+  .ml-card-header { gap: 10px; }
+  .ml-controls { gap: 10px; }
+  .ml-time-slot { font-size: 12px; }
+  .ml-day-week { font-size: 12px; }
+  .ml-day-main { font-size: 13px; }
+  .ml-btn, .ml-select, .ml-input { font-size: 14px; }
+}
+
+/* Móvil */
+@media (max-width: 640px) {
+  .ml-topbar { padding: 10px 12px; }
+  .ml-wordmark { font-size: 16px; }
+
+  .ml-card { padding: 12px; border-radius: 16px; }
+  .ml-card-header { flex-direction: column; align-items: stretch; }
+
+  .ml-controls { width: 100%; }
+  .ml-controls-left, .ml-controls-right {
+    display: grid;
+    grid-template-columns: 1fr 1fr;  /* dos columnas compactas */
+    gap: 8px;
+  }
+  .ml-controls-right { grid-template-columns: 1fr; } /* si ves que aprieta mucho */
+
+  .ml-input, .ml-select, .ml-date, .ml-time { width: 100%; }
+
+  /* Grid: más compacto en móvil */
+  .ml-col-header { gap: 8px; }
+  .ml-time-col { position: sticky; left: 0; z-index: 2; } /* que la columna de horas quede visible */
+  .ml-time-slot { padding: 6px 8px; }
+
+  /* Badges y marks: tamaño más comedido para que no "salten" */
+  .ml-mark::after { transform: scale(.9); }
+}
+
+/* ====== Compatibilidad con modo alto contraste (Windows/Edge/Firefox) ====== */
+@media (forced-colors: active) {
+  .ml-input, .ml-select, .ml-date, .ml-time, .tc-input,
+  .ml-btn, .ml-menu, .ml-modal-card {
+    forced-color-adjust: auto;
+    border: 1px solid ButtonText;
+    background: Canvas;
+    color: CanvasText;
+  }
+  .ml-control::after { border-color: CanvasText; }
+}
+
+/* ====== InlineDatePicker: fondo sólido en todos los motores ====== */
+.idp {
+  background: #0e1422; /* opaco, evita translucidez confusa sobre grid */
+  backdrop-filter: none;
+}
+
+/* ====== Menús (export/import/participants): fondo opaco y borde contrastado ====== */
+.ml-menu, .ml-pop {
+  background: #0e1422;
+  border: 1px solid rgba(255,255,255,.16);
+  backdrop-filter: none; /* quita transparencia que en algunos motores se ve lechosa */
+}
+
+/* ====== Evitar "blanqueo" de select/option en temas forzados del navegador ====== */
+@media (prefers-color-scheme: light) {
+  .ml-input, .ml-select, .ml-date, .ml-time, .tc-input {
+    background-color: #0f1626; /* mantenemos tu look, aunque el SO esté en claro */
+    color: #fff;
+  }
+  .ml-select option { background-color: #0f1626; color: #fff; }
+}

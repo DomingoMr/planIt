@@ -13,46 +13,46 @@
     <main class="ml-board">
       <section class="ml-card" style="max-width:960px; margin:auto">
         <div class="ml-hero">
-          <h1 class="ml-hero-title">Plan It ✨</h1>
+          <h1 class="ml-hero-title">Plan it beautifully ✨</h1>
           <p class="ml-hero-sub">Create a page to collect availability with a dynamic, elegant design.</p>
-          <button class="ml-btn ml-btn-lg" @click="openModal">New event</button>
+          <button class="ml-btn ml-btn-lg" @click="openModal">New Event</button>
         </div>
       </section>
     </main>
 
-    <!-- Modal Crear Evento -->
+    <!-- Modal Create Event -->
     <div v-if="open" class="ml-modal">
-      <div class="ml-modal-card" style="width:560px; max-width:calc(100% - 24px)">
-        <div class="ml-modal-title">Plan It</div>
+      <div class="ml-modal-card" style="width:720px; max-width:calc(100% - 24px)">
+        <div class="ml-modal-title">New event</div>
 
         <div class="ml-form">
-          <!-- Nombre del proyecto -->
+          <!-- Project name -->
           <label class="ml-form-row">
-            <span class="ml-form-label">Name</span>
-            <input class="ml-input" type="text" v-model="project" placeholder="Tu proyecto..." />
+            <span class="ml-form-label">Project name</span>
+            <input class="ml-input" type="text" v-model="project" placeholder="Your project..." />
           </label>
 
-          <!-- Semana -->
-          <label class="ml-form-row">
-            <span class="ml-form-label">Week (start day)</span>
-            <input class="ml-date" type="date" v-model="startISO" />
-          </label>
-
-          <!-- Rango de horas -->
+          <!-- Week start: inline calendar -->
           <div class="ml-form-row">
-            <span class="ml-form-label">Time Range</span>
+            <span class="ml-form-label">Week (start day)</span>
+            <InlineDatePicker v-model="startISO" :locale="uiLocale" :week-start="1" />
+          </div>
+
+          <!-- Time range -->
+          <div class="ml-form-row">
+            <span class="ml-form-label">Time range</span>
             <div class="ml-range">
-              <TimeCombo v-model="startTime" placeholder="Inicio (ej. 08:00)" />
+              <TimeCombo v-model="startTime" placeholder="Start (e.g., 08:00)" />
               <span class="ml-range-sep">—</span>
-              <TimeCombo v-model="endTime" placeholder="Fin (ej. 19:00)" />
+              <TimeCombo v-model="endTime" placeholder="End (e.g., 19:00)" />
             </div>
-            </div>
+            <small class="ml-hint">Type with keyboard or pick from the dropdown (1h steps).</small>
+          </div>
         </div>
 
         <div class="ml-modal-actions">
           <button class="ml-btn ml-btn-ghost" @click="open=false">Cancel</button>
-          <button class="ml-btn" @click="confirm">Confirm
-</button>
+          <button class="ml-btn" @click="confirm">Confirm</button>
         </div>
       </div>
     </div>
@@ -63,11 +63,13 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import TimeCombo from '@/components/TimeCombo.vue'
+import InlineDatePicker from '@/components/InlineDatePicker.vue'
 
 const router = useRouter()
 const open = ref(false)
 
-const project   = ref('Project')
+const uiLocale = 'en-US' // fuerza inglés; cambia a 'en-GB' si prefieres
+const project   = ref('Your project...')
 const startISO  = ref(toISODate(new Date()))
 const startTime = ref('08:00')
 const endTime   = ref('19:00')
@@ -102,9 +104,12 @@ function confirm(){
   const hend   = hmToMinutes(endTime.value)
 
   if (!s) return
-  if (hstart === hend) { alert('El rango de horas no puede ser vacío'); return }
+  if (hstart === hend) { alert('Time range cannot be empty'); return }
 
-  router.push({ name: 'calendar', query: { p, start: s, hstart: String(hstart), hend: String(hend) } })
+  router.push({
+    name: 'calendar',
+    query: { p, start: s, hstart: String(hstart), hend: String(hend) }
+  })
 }
 </script>
 
@@ -120,64 +125,4 @@ function confirm(){
 .ml-range{ display:flex; align-items:center; gap:10px }
 .ml-range-sep{ opacity:.6 }
 .ml-hint{ opacity:.7 }
-
-/* ---- TimeCombo styles (a juego con luxe-blue.css) ---- */
-.tc-wrap{
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-.tc-input{
-  padding-right: 36px; /* sitio para botón */
-  min-width: 140px;
-}
-.tc-btn{
-  position: absolute;
-  right: 6px;
-  height: 28px;
-  width: 28px;
-  display: grid;
-  place-items: center;
-  border-radius: 8px;
-  border: 1px solid rgba(255,255,255,.1);
-  background: rgba(255,255,255,.04);
-  color: #fff;
-  cursor: pointer;
-  transition: transform .12s ease, background .2s ease, border-color .2s ease;
-}
-.tc-btn:hover{
-  background: rgba(255,255,255,.08);
-  border-color: rgba(255,255,255,.2);
-  transform: translateY(-1px);
-}
-.tc-menu{
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  width: 180px;
-  max-height: 240px;
-  overflow: auto;
-  background: rgba(10, 16, 28, 0.96);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(255,255,255,.12);
-  box-shadow: 0 10px 30px rgba(0,0,0,.35);
-  border-radius: 14px;
-  padding: 6px;
-  z-index: 30;
-}
-.tc-item{
-  width: 100%;
-  text-align: left;
-  padding: 8px 10px;
-  border-radius: 10px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: #fff;
-  cursor: pointer;
-  font-size: 14px;
-}
-.tc-item:hover{
-  background: rgba(255,255,255,.06);
-  border-color: rgba(255,255,255,.12);
-}
 </style>
