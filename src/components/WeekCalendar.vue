@@ -868,6 +868,13 @@ onMounted(() => {
   const p = params.get('p')
   if (p) { try { projectName.value = decodeURIComponent(p) } catch {}; projectLocked.value = true }
 
+  // No compartir el nombre en enlaces: si viene con "sel", limpia el campo de nombre
+if (params.get('sel')) {
+  userLocked.value = false
+  userName.value = ''
+}
+
+
   // Inicio de semana (start: YYYY-MM-DD)
   const s = params.get('start')
   if (s) {
@@ -880,10 +887,6 @@ onMounted(() => {
   const he = Number(params.get('hend'))
   if (Number.isFinite(hs)) visibleStartMin.value = clampMinute(hs)
   if (Number.isFinite(he)) visibleEndMin.value   = clampMinute(he)
-
-  // Nombre usuario (u) opcional
-  const u = params.get('u')
-  if (u) { try { userName.value = decodeURIComponent(u) } catch {}; userLocked.value = true }
 })
 
 
