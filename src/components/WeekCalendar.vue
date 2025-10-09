@@ -91,7 +91,7 @@
               <div class="ml-menu-wrap" ref="importWrap">
                 <button class="ml-btn" @click="toggleImportMenu">Import calendar</button>
                 <div v-if="importMenuOpen" class="ml-menu" ref="importMenu">
-                  <button class="ml-menu-item google"  @click="triggerICS('google')"  :title="'Google Calendar'">
+                  <button class="ml-menu-item google" @click="importFromGoogle" :title="'Google Calendar'">
                     <!-- Reutilizamos icono Google -->
                     <svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true">
                       <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303C33.676 31.657 29.277 35 24 35c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.152 7.963 3.037l5.657-5.657C34.51 5.274 29.548 3 24 3 12.954 3 4 11.954 4 23s8.954 20 20 20 20-8.954 20-20c0-1.337-.138-2.642-.389-3.917z"/>
@@ -243,6 +243,20 @@
 <script setup>
 import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import '../assets/luxe-blue.css'
+
+/* ==== Google Calendar (OAuth en el navegador) ==== */
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID
+if (!GOOGLE_CLIENT_ID) {
+  console.warn('[OAuth] Falta VITE_GOOGLE_CLIENT_ID en el entorno')
+}
+const GOOGLE_API_KEY   = '' // opcional (puedes dejarlo vacío)
+const GOOGLE_SCOPES    = 'https://www.googleapis.com/auth/calendar.readonly'
+const GOOGLE_DISCOVERY = ['https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest']
+
+let gapiLoaded = false
+let gisLoaded  = false
+let tokenClient = null
+
 
 const visibleStartMin = ref(8*60)   // por defecto 08:00
 const visibleEndMin   = ref(19*60)  // por defecto 19:00
@@ -678,48 +692,6 @@ function parseICSDate(v){
   return new Date(y, m-1, d, H, M, S || 0)
 }
 
-/* Marca como libres todas las celdas visibles que NO se solapan con eventos */
-function applyFreeFromEvents(events){
-  // 1) Construimos set de slices ocupadas por los eventos (en la zona horaria local)
-  const busy = new Set()
-  for (const ev of events){
-    // ICS DTEND es exclusivo: iteramos [start, end)
-    let t = quantizeDateToBase(ev.start).getTime()
-    const endMs = ev.end.getTime()
-    while (t < endMs){
-      const d = new Date(t)
-      const iso = toISODate(d)
-      const minute = d.getHours()*60 + d.getMinutes()
-      const key = `${iso}|${quantize(minute)}`
-      busy.add(key)
-      t += BASE * 60000
-    }
-  }
-
-  // 2) Limpiamos tu selección de la semana visible
-  clearCurrentWeekOwn()
-
-  // 3) Para cada celda visible, si TODOS sus slices están libres, la marcamos
-  let marked = 0
-  for (let di=0; di<dayLabels.value.length; di++){
-    for (let si=0; si<timeSlots.value.length; si++){
-      const keys = cellKeys(di, si)
-      if (keys.length && keys.every(k => !busy.has(k))){
-        commitOwn(next => { for (const k of keys) next.add(k) })
-        marked++
-      }
-    }
-  }
-  return marked
-}
-function quantizeDateToBase(d){
-  // redondea hacia abajo al múltiplo de BASE mins
-  const ms = d.getTime()
-  const mins = Math.floor(ms / 60000)
-  const qmins = Math.floor(mins / BASE) * BASE
-  return new Date(qmins * 60000)
-}
-
 /* ===== Compartir enlace (v3 usuarios) ===== */
 function encodeV3(){
   const users = previousUsers.value.map(u => ({ name: u.name, set: new Set(u.set) }))
@@ -999,4 +971,149 @@ function watchPersist(refVar, key){
     try { localStorage.setItem(key, v ?? '') } catch {}
   })
 }
+
+/* Cosas para importar el calendario de google*/
+/* === Cargar SDKs de Google en caliente === */
+function injectScript(src){ return new Promise((res, rej) => {
+  const s = document.createElement('script')
+  s.src = src; s.async = true; s.onload = res; s.onerror = rej
+  document.head.appendChild(s)
+})}
+
+async function ensureGoogleSDKs(){
+  if (!gapiLoaded) {
+    await injectScript('https://apis.google.com/js/api.js')
+    await new Promise(r => window.gapi.load('client', r))
+    gapiLoaded = true
+  }
+  if (!gisLoaded) {
+    await injectScript('https://accounts.google.com/gsi/client')
+    gisLoaded = true
+  }
+}
+
+async function ensureGapiClient(){
+  if (!window.gapi) throw new Error('gapi no cargado')
+  if (!window.gapi.client?.calendar) {
+    await window.gapi.client.init({
+      apiKey: GOOGLE_API_KEY || undefined,
+      discoveryDocs: GOOGLE_DISCOVERY,
+    })
+  }
+}
+
+/* === Obtener token de acceso (solicita consentimiento si hace falta) === */
+function ensureGoogleToken(){
+  return new Promise((resolve) => {
+    if (!tokenClient) {
+      tokenClient = window.google.accounts.oauth2.initTokenClient({
+        client_id: GOOGLE_CLIENT_ID,
+        scope: GOOGLE_SCOPES,
+        prompt: '', // intenta silencioso primero
+        callback: (resp) => resolve(resp?.access_token || null),
+      })
+    }
+    tokenClient.callback = (resp) => {
+      if (resp && resp.access_token) resolve(resp.access_token)
+      else {
+        tokenClient.prompt = 'consent'
+        tokenClient.requestAccessToken()
+      }
+    }
+    tokenClient.requestAccessToken()
+  })
+}
+
+/* === Leer eventos del calendario "primary" en el rango de semana visible === */
+async function fetchGoogleEvents(timeMinDate, timeMaxDate){
+  const resp = await window.gapi.client.calendar.events.list({
+    calendarId: 'primary',
+    timeMin: timeMinDate.toISOString(),
+    timeMax: timeMaxDate.toISOString(),
+    singleEvents: true,
+    orderBy: 'startTime',
+    showDeleted: false,
+    maxResults: 2500
+  })
+  const items = resp.result.items || []
+  const out = []
+  for (const ev of items){
+    if (ev.status === 'cancelled') continue
+    const s = ev.start, e = ev.end
+    let ds, de
+    if (s?.dateTime){
+      ds = new Date(s.dateTime)
+      de = new Date(e?.dateTime || ds.getTime() + 60*60000)
+    } else if (s?.date){ // evento de día completo
+      ds = new Date(s.date + 'T00:00:00')
+      de = new Date((e?.date || s.date) + 'T00:00:00') // end exclusivo
+    } else continue
+    if (de > ds) out.push({ start: ds, end: de })
+  }
+  return out
+}
+
+/* === Marcar como libres las celdas NO ocupadas por eventos === */
+function applyFreeFromEvents(events){
+  const BASE = 15 // ya lo usas globalmente; si lo tienes arriba, reutiliza ese
+  const busy = new Set()
+
+  // marca como "ocupados" los slices de 15 min que caen dentro de eventos
+  for (const ev of events){
+    let t = quantizeDateToBase(ev.start).getTime()
+    const endMs = ev.end.getTime()
+    while (t < endMs){
+      const d = new Date(t)
+      const iso = toISODate(d)
+      const minute = d.getHours()*60 + d.getMinutes()
+      const key = `${iso}|${quantize(minute)}`
+      busy.add(key)
+      t += BASE * 60000
+    }
+  }
+
+  // limpia tu selección en la semana visible y marca libres
+  clearCurrentWeekOwn()
+  let marked = 0
+  for (let di=0; di<dayLabels.value.length; di++){
+    for (let si=0; si<timeSlots.value.length; si++){
+      const keys = cellKeys(di, si)
+      if (keys.length && keys.every(k => !busy.has(k))){
+        commitOwn(next => { for (const k of keys) next.add(k) })
+        marked++
+      }
+    }
+  }
+  return marked
+}
+
+/* Helpers de cuantización por fecha (si no los tienes ya definidos) */
+function quantizeDateToBase(d){
+  const mins = Math.floor(d.getTime() / 60000)
+  const qmins = Math.floor(mins / BASE) * BASE
+  return new Date(qmins * 60000)
+}
+
+async function importFromGoogle(){
+  try{
+    await ensureGoogleSDKs()
+    await ensureGapiClient()
+    const token = await ensureGoogleToken()
+    if (!token) throw new Error('No token')
+
+    importMenuOpen.value = false
+
+    // Ventana: semana visible
+    const start = new Date(startDate.value)
+    const end   = new Date(startDate.value); end.setDate(end.getDate() + days.value)
+
+    const events = await fetchGoogleEvents(start, end)
+    const marked = applyFreeFromEvents(events)
+    showToast(`Imported from Google: ${marked} free slots`)
+  } catch (e){
+    console.error(e)
+    showToast('Could not connect to Google Calendar')
+  }
+}
+
 </script>
