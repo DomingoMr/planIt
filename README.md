@@ -56,4 +56,10 @@ The ICS parser handles a basic subset; advanced recurrence rules are not impleme
 
 ## Rights and reuse
 
-No general open-source licence has been granted for the application code. Existing file-specific licences, third-party terms and rights under applicable law or GitHub's terms remain unaffected. Contact the maintainer about additional reuse permissions.
+Original project materials are available for technical evaluation under the
+[portfolio evaluation terms](LICENSE): downloading, inspecting, building,
+running and adapting them locally for that purpose. Other rights are reserved;
+this is not a general open-source licence. Existing file-specific licences,
+third-party terms and rights under applicable law or GitHub's terms remain
+unaffected. See [Third-party notices](THIRD_PARTY_NOTICES.md) for component
+boundaries, and contact the maintainer about additional reuse permissions.
